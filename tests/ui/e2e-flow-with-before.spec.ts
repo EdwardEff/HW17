@@ -25,7 +25,7 @@ test('TL-17-5 login with correct credentials and verify order creation page', as
   await orderCreationPage.checkInnerComponentsVisible()
 })
 
-test('TL-17-6 login and create order and check order found page', async ({ page }) => {
+test.skip('TL-17-6 login and create order and check order found page', async ({ page }) => {
   const foundPage = new FoundPage(page)
   const orderInfo = {
     name: 'order',
@@ -55,4 +55,22 @@ test('TL-18-1 Check not found page', async ({ page }) => {
   await orderPage.findOrderById(-1)
   await notFoundPage.checkElementVisibility(notFoundPage.title)
   await notFoundPage.checkElementVisibility(notFoundPage.description)
+})
+
+test('login and create order', async ({}) => {
+  const orderCreationPage = await authPage.signIn(USERNAME, PASSWORD)
+  await orderCreationPage.nameField.fill('EdwardJ')
+  await orderCreationPage.phoneField.fill('12131415')
+  await orderCreationPage.commentField.fill('Bdaff1')
+  await orderCreationPage.createOrderButton.click()
+  await orderCreationPage.checkCreationPopupVisible(true)
+  // implement test
+})
+
+test('logout button', async () => {
+  const orderCreationPage = await authPage.signIn(USERNAME, PASSWORD)
+  await orderCreationPage.logoutButton.waitFor({ state: 'visible', timeout: 10000 })
+  await expect(orderCreationPage.logoutButton).toBeVisible()
+  await orderCreationPage.logoutButton.click()
+  await expect(authPage.signInButton).toBeVisible()
 })

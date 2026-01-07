@@ -4,6 +4,7 @@ import { SERVICE_URL } from '../../config/env-data'
 
 export class OrderPage extends BasePage {
   readonly statusButton: Locator
+  readonly logoutButton!: Locator
   readonly nameField: Locator
   readonly phoneField: Locator
   readonly commentField: Locator
@@ -36,6 +37,7 @@ export class OrderPage extends BasePage {
     this.searchOrderPopup = page.getByTestId('searchOrder-popup')
     this.orderIdInputField = this.searchOrderPopup.getByTestId('searchOrder-input')
     this.trackButton = this.searchOrderPopup.getByTestId('searchOrder-submitButton')
+    this.logoutButton = page.getByTestId('logout-button')
   }
 
   async checkInnerComponentsVisible(): Promise<void> {
@@ -49,9 +51,10 @@ export class OrderPage extends BasePage {
 
   // condition ? true : false
   async checkCreationPopupVisible(visible = true): Promise<void> {
-    expect(await this.successfulCreationPopup.getAttribute('class')).toContain(
-      visible ? 'popup_opened' : 'undefined',
-    )
+    await expect(this.successfulCreationPopup).toBeVisible({ visible })
+    // expect(await this.successfulCreationPopup.getAttribute('class')).toContain(
+    //   visible ? 'popup_opened' : 'undefined',
+    //)
   }
 
   async findOrderById(id: number): Promise<void> {
