@@ -1,4 +1,4 @@
-import { test as base, request } from '@playwright/test'
+import { test as base } from '@playwright/test'
 import { LoginPage } from '../pages/login-page'
 import { OrderPage } from '../pages/order-page'
 import FoundPage from '../pages/found-page'
