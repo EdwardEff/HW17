@@ -1,10 +1,10 @@
-import { Page, Locator } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { OrderPage } from './order-page'
 import { SERVICE_URL } from '../../config/env-data'
 import BasePage from './base-page'
 
 const jwt =
-  'eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhbmRyZWlrcm0iLCJleHAiOjE3NjQ2MjY5NDMsImlhdCI6MTc2NDYwODk0M30.qY5NsWSqtybtpPCfwFtvwU66BHEupsapz8o_vONaB3s0POp26lvbaKdhYLeO3m_nrNePiYhmCGl2z0PWgZ228w'
+  'eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJyb21hbm5qaiIsImV4cCI6MTc2NTkwMTgyOCwiaWF0IjoxNzY1ODgzODI4fQ.dCjYn_X1a8cTbCb8H2ce9oCMilmrN5ATLQ5eeDytfbUHzoA8UL8rwjXveIePlcVN3zgRkOv6EIoCR0IpnOSEWA'
 
 export class LoginPage extends BasePage {
   readonly signInButton: Locator

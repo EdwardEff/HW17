@@ -1,6 +1,7 @@
-import { expect, Page, Locator, test } from '@playwright/test'
-import BasePage from './base-page'
+import { expect, test } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { SERVICE_URL } from '../../config/env-data'
+import BasePage from './base-page'
 
 export class OrderPage extends BasePage {
   readonly statusButton: Locator
