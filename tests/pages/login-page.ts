@@ -3,8 +3,7 @@ import { OrderPage } from './order-page'
 import { SERVICE_URL } from '../../config/env-data'
 import BasePage from './base-page'
 
-const jwt =
-  'eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJyb21hbm5qaiIsImV4cCI6MTc2NTkwMTgyOCwiaWF0IjoxNzY1ODgzODI4fQ.dCjYn_X1a8cTbCb8H2ce9oCMilmrN5ATLQ5eeDytfbUHzoA8UL8rwjXveIePlcVN3zgRkOv6EIoCR0IpnOSEWA'
+const jwt = 'eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlanVyc2lzIiwiZXhwIjoxNzY3OTg3Njc1LCJpYXQiOjE3Njc5Njk2NzV9.p2FFUurN1DGBZRSJWIrIUiBimUu609yt0eBwFTjuV0G_hTUHiAwhKIAYKy6L1nHo-meFSeCVO27ESYbK9Soeng'
 
 export class LoginPage extends BasePage {
   readonly url: string = SERVICE_URL
