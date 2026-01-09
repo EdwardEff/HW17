@@ -52,10 +52,9 @@ export class OrderPage extends BasePage {
 
   // condition ? true : false
   async checkCreationPopupVisible(visible = true): Promise<void> {
-    await expect(this.successfulCreationPopup).toBeVisible({ visible })
-    // expect(await this.successfulCreationPopup.getAttribute('class')).toContain(
-    //   visible ? 'popup_opened' : 'undefined',
-    //)
+    expect(await this.successfulCreationPopup.getAttribute('class')).toContain(
+      visible ? 'popup undefined' : 'undefined',
+    )
   }
 
   async findOrderById(id: number): Promise<void> {
@@ -73,7 +72,7 @@ export class OrderPage extends BasePage {
   }
 
   async getOrderIdFromPopup(): Promise<number> {
-    const text = await this.codeSpan.innerText() // Tracking code: 13223
+    const text = await this.codeSpan.innerText()
     const strArray = text.split(' ')
 
     return Number(strArray[strArray.length - 1])

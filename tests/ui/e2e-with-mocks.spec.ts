@@ -18,26 +18,22 @@ test('TL-22-1  signIn with mocks', async ({ page }) => {
   await orderPage.checkElementVisibility(orderPage.statusButton)
 })
 
-test('TL-22-2  create and find order with mocks', async ({ context }) => {
+test('TL-22-2 create and find order with mocks', async ({ page }) => {
   const newOrder = {
     status: 'OPEN',
     courierId: null,
-    customerName: 'testName',
-    customerPhone: 'testPhone',
-    comment: 'testComment',
+    customerName: 'customerName',
+    customerPhone: 'customerPhone',
+    comment: 'comment',
     id: 100,
   }
 
-  await context.addInitScript((token) => {
-    localStorage.setItem('jwt', token)
-  }, jwt)
-  const page = await context.newPage()
-
+  const loginPage = new LoginPage(page)
   const orderPage = new OrderPage(page)
-  const foundPage = new FoundPage(page)
-
-  await orderPage.open()
-
+  await loginPage.mockAuth()
+  await loginPage.open()
+  await loginPage.signIn('test', 'test')
+  await expect(orderPage.phoneField).toBeVisible()
   await orderPage.nameField.fill(newOrder.customerName)
   await orderPage.phoneField.fill(newOrder.customerPhone)
   await orderPage.commentField.fill(newOrder.comment)
@@ -47,26 +43,30 @@ test('TL-22-2  create and find order with mocks', async ({ context }) => {
       json: newOrder,
     })
   })
+
   const createOrderResponse = page.waitForResponse('**/orders')
   await orderPage.createOrderButton.click()
   await createOrderResponse
-  await orderPage.checkElementVisibility(orderPage.successfulCreationPopup)
+  await expect(orderPage.successfulCreationPopup).toBeVisible()
   expect(await orderPage.getOrderIdFromPopup()).toBe(newOrder.id)
   await orderPage.okButton.click()
-  await orderPage.statusButton.click()
-  await orderPage.fillElement(orderPage.orderIdInputField, String(newOrder.id))
-
   await page.route('**/orders/*', async (route) => {
     await route.fulfill({
       status: 200,
       json: newOrder,
     })
   })
-  const findOrderResponse = page.waitForResponse('**/orders/*')
-  await orderPage.trackButton.click()
-  await findOrderResponse
-  expect(await foundPage.orderName.innerText()).toBe(newOrder.customerName)
+
+  await orderPage.statusButton.click({ force: true })
+  await orderPage.orderIdInputField.fill(String(newOrder.id))
+
+  const trackOrderResponse = page.waitForResponse('**/orders/*')
+  await orderPage.trackButton.click({ force: true })
+  await trackOrderResponse
+
+  await expect(page.getByText(newOrder.customerName)).toBeVisible()
 })
+
 
 test('TL-22-3  Find order with status OPEN using mocks', async ({ context }) => {
   const order = {

@@ -4,7 +4,7 @@ import { SERVICE_URL } from '../../config/env-data'
 import BasePage from './base-page'
 
 const jwt =
-  'eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJyb21hbm5qaiIsImV4cCI6MTc2NTkwMTgyOCwiaWF0IjoxNzY1ODgzODI4fQ.dCjYn_X1a8cTbCb8H2ce9oCMilmrN5ATLQ5eeDytfbUHzoA8UL8rwjXveIePlcVN3zgRkOv6EIoCR0IpnOSEWA'
+  'eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJlbGl6YXZldGFtIiwiZXhwIjoxNzY3ODI2MzM2LCJpYXQiOjE3Njc4MDgzMzZ9.SxjyjDzB-_Zu9Q-uT7eJFNLRRUHKHvg1jpXlX-ytWUE2Us0z28LQi5uni5mnr1LusduEd0e542iFfYSO62iS2A'
 
 export class LoginPage extends BasePage {
   readonly signInButton: Locator
@@ -18,7 +18,7 @@ export class LoginPage extends BasePage {
     this.passwordField = page.getByTestId('password-input')
   }
 
-  async signIn(username: string, password: string) {
+  async signIn(username: string, password: string): Promise<OrderPage> {
     await this.fillElement(this.usernameField, username)
     await this.fillElement(this.passwordField, password)
     await this.clickElement(this.signInButton)
