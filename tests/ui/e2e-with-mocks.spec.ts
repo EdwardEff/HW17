@@ -5,7 +5,7 @@ import FoundPage from '../pages/found-page'
 import NotFoundPage from '../pages/not-found-page'
 
 const jwt =
-  'eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJyb21hbm5qaiIsImV4cCI6MTc2NjY4MTA0MywiaWF0IjoxNzY2NjYzMDQzfQ.U0lFzvzskAa8qRLgESRDS_T6iFXXHE1YTqN4KBJqi6KHjo8d0rgf_cCOjj5Bge8lX74fy2CEvGNHg6O4Kac24Q'
+  'eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJyb21hbm5qaiIsImV4cCI6MTc2Njg0MzQwOSwiaWF0IjoxNzY2ODI1NDA5fQ.Xtl8fm3pjXJwb0Xe61blhGQP4soz4nuD_3LBtDWGyV50_WveqBrNWa1EiOrbNuXQrHA9kclNLaWEDj7cLIlUeg'
 
 test('TL-22-1  signIn with mocks', async ({ page }) => {
   const loginPage = new LoginPage(page)
@@ -18,22 +18,26 @@ test('TL-22-1  signIn with mocks', async ({ page }) => {
   await orderPage.checkElementVisibility(orderPage.statusButton)
 })
 
-test('TL-22-2 create and find order with mocks', async ({ page }) => {
+test('TL-22-2  create and find order with mocks', async ({ context }) => {
   const newOrder = {
     status: 'OPEN',
     courierId: null,
-    customerName: 'customerName',
-    customerPhone: 'customerPhone',
-    comment: 'comment',
+    customerName: 'testName',
+    customerPhone: 'testPhone',
+    comment: 'testComment',
     id: 100,
   }
 
-  const loginPage = new LoginPage(page)
+  await context.addInitScript((token) => {
+    localStorage.setItem('jwt', token)
+  }, jwt)
+  const page = await context.newPage()
+
   const orderPage = new OrderPage(page)
-  await loginPage.mockAuth()
-  await loginPage.open()
-  await loginPage.signIn('test', 'test')
-  await expect(orderPage.phoneField).toBeVisible()
+  const foundPage = new FoundPage(page)
+
+  await orderPage.open()
+
   await orderPage.nameField.fill(newOrder.customerName)
   await orderPage.phoneField.fill(newOrder.customerPhone)
   await orderPage.commentField.fill(newOrder.comment)
@@ -43,30 +47,27 @@ test('TL-22-2 create and find order with mocks', async ({ page }) => {
       json: newOrder,
     })
   })
-
   const createOrderResponse = page.waitForResponse('**/orders')
-  await orderPage.createOrderButton.click()
+  await orderPage.orderCreationButton.click()
   await createOrderResponse
-  await expect(orderPage.successfulCreationPopup).toBeVisible()
-  expect(await orderPage.getOrderIdFromPopup()).toBe(newOrder.id)
+  await orderPage.checkOrderCreationPopupVisible()
+
+  expect(await orderPage.getOrderIdPopup()).toBe(newOrder.id)
   await orderPage.okButton.click()
+  await orderPage.statusButton.click()
+  await orderPage.fillElement(orderPage.orderIdInputField, String(newOrder.id))
+
   await page.route('**/orders/*', async (route) => {
     await route.fulfill({
       status: 200,
       json: newOrder,
     })
   })
-
-  await orderPage.statusButton.click({ force: true })
-  await orderPage.orderIdInputField.fill(String(newOrder.id))
-
-  const trackOrderResponse = page.waitForResponse('**/orders/*')
-  await orderPage.trackButton.click({ force: true })
-  await trackOrderResponse
-
-  await expect(page.getByText(newOrder.customerName)).toBeVisible()
+  const findOrderResponse = page.waitForResponse('**/orders/*')
+  await orderPage.trackButton.click()
+  await findOrderResponse
+  expect(await foundPage.orderName.innerText()).toBe(newOrder.customerName)
 })
-
 
 test('TL-22-3  Find order with status OPEN using mocks', async ({ context }) => {
   const order = {

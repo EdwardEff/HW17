@@ -19,13 +19,14 @@ export default class BasePage {
   }
 
   async checkElementVisibility(element: Locator): Promise<void> {
+    // better test report with 'step'
     await test.step(`Verifying element visibility: ${element}`, async () => {
       await expect(element).toBeVisible({ timeout: this.TIMEOUT_VISIBILITY })
     })
   }
 
   async checkElementEnabled(element: Locator): Promise<void> {
-    await test.step(`Verifying element visibility: ${element}`, async () => {
+    await test.step(`Verifying element enabled: ${element}`, async () => {
       await expect(element).toBeEnabled({ timeout: this.TIMEOUT_VISIBILITY })
     })
   }

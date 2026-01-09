@@ -5,73 +5,71 @@ import BasePage from './base-page'
 
 export class OrderPage extends BasePage {
   readonly statusButton: Locator
-  readonly logoutButton!: Locator
   readonly nameField: Locator
-  readonly phoneField: Locator
   readonly commentField: Locator
-  readonly createOrderButton: Locator
+  readonly phoneField: Locator
+  readonly orderCreationButton: Locator
 
-  // creation popup
-  readonly successfulCreationPopup: Locator
+  readonly orderCreationSuccessPopup: Locator
   readonly okButton: Locator
   readonly codeSpan: Locator
 
-  // search popup elements
+  readonly logoutButton: Locator
   readonly searchOrderPopup: Locator
   readonly orderIdInputField: Locator
-  readonly trackButton
+  readonly trackButton: Locator
 
   constructor(page: Page, url?: string) {
     super(page, url ? url : SERVICE_URL)
     this.statusButton = page.getByTestId('openStatusPopup-button')
     this.nameField = page.getByTestId('username-input')
-    this.phoneField = page.getByTestId('phone-input')
     this.commentField = page.getByTestId('comment-input')
-    this.createOrderButton = page.getByTestId('createOrder-button')
+    this.phoneField = page.getByTestId('phone-input')
+    this.orderCreationButton = page.getByTestId('createOrder-button')
 
-    this.successfulCreationPopup = page.locator('main > .popup')
-    this.okButton = this.successfulCreationPopup.getByTestId(
+    this.orderCreationSuccessPopup = page.locator('main > .popup')
+    this.okButton = this.orderCreationSuccessPopup.getByTestId(
       'orderSuccessfullyCreated-popup-ok-button',
     )
-    this.codeSpan = this.successfulCreationPopup.locator('.notification-popup__text').nth(1)
+    this.codeSpan = this.orderCreationSuccessPopup.locator('.notification-popup__text').nth(1)
 
+    this.logoutButton = page.getByTestId('logout-button')
     this.searchOrderPopup = page.getByTestId('searchOrder-popup')
     this.orderIdInputField = this.searchOrderPopup.getByTestId('searchOrder-input')
     this.trackButton = this.searchOrderPopup.getByTestId('searchOrder-submitButton')
-    this.logoutButton = page.getByTestId('logout-button')
   }
 
   async checkInnerComponentsVisible(): Promise<void> {
     await this.checkElementVisibility(this.statusButton)
-    await expect(this.statusButton).toBeEnabled()
+    await this.checkElementEnabled(this.statusButton)
     await this.checkElementVisibility(this.nameField)
-    await this.checkElementVisibility(this.phoneField)
     await this.checkElementVisibility(this.commentField)
-    await this.checkElementVisibility(this.createOrderButton)
+    await this.checkElementVisibility(this.phoneField)
+    await this.checkElementVisibility(this.orderCreationButton)
+    await this.checkElementVisibility(this.logoutButton)
   }
 
-  // condition ? true : false
-  async checkCreationPopupVisible(visible = true): Promise<void> {
-    expect(await this.successfulCreationPopup.getAttribute('class')).toContain(
-      visible ? 'popup undefined' : 'undefined',
+  async checkOrderCreationPopupVisible(visible = true): Promise<void> {
+    expect(await this.orderCreationSuccessPopup.getAttribute('class')).toContain(
+      visible ? 'popup_opened' : 'undefined',
     )
   }
 
   async findOrderById(id: number): Promise<void> {
-    await test.step(`Search order by ID: '${id}'`, async () => {
+    await test.step(`Search order by ID:'${id}'`, async (): Promise<void> => {
       await this.clickElement(this.statusButton)
       await this.fillElement(this.orderIdInputField, String(id))
       await this.clickElement(this.trackButton)
     })
   }
 
-  async closeCreationPopup(): Promise<void> {
-    await test.step('Close popup after order creation', async () => {
+  async closeCreatioPopup(): Promise<void> {
+    await test.step('Close popup after order creation', async (): Promise<void> => {
       await this.clickElement(this.okButton)
     })
   }
 
-  async getOrderIdFromPopup(): Promise<number> {
+  async getOrderIdPopup(): Promise<number> {
     const text = await this.codeSpan.innerText()
     const strArray = text.split(' ')
 

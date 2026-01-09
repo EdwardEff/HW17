@@ -8,7 +8,7 @@ export default class NotFoundPage extends BasePage {
 
   constructor(page: Page, url?: string) {
     super(page, url ? url : `${SERVICE_URL}/order/-1`)
-    this.title = this.page.locator('.not-found__title')
-    this.description = this.page.locator('.not-found__description')
+    this.title = page.locator('.not-found__title')
+    this.description = page.locator('.not-found__description')
   }
 }
